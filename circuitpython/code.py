@@ -1,3 +1,22 @@
+# I think the issue is that when the period changes, you're setting
+# last_altered_ns, so effectively the time within the period gets reset
+# instead of changing the period while having it resume from the
+# current phase within the current period. You're adding
+# back 'val_offset', which makes the value it picks up at correct, but
+# the phase isn't right.
+
+# There's a few ways you can try fixing this, maybe try computing a
+# phase_offset instead of a val_offset, where the phase_offset is used
+# as 'lapsed_ns = now_ns - last_altered_ns + phase_offset' and the
+# phase_offset is computed such that when now_ns and last_altered_ns
+# are equal (ie lapsed_ns = phase_offset) that val won't change when
+# the new period kicks in.
+
+# Another route would be to switch to an accumulator for 'lapsed_ns'
+# where you compute a velocity amount based off the period, and you
+# advanced the clock by 'velocity * time_delta' on each
+# process_paddles.
+
 import math
 import random
 import time
